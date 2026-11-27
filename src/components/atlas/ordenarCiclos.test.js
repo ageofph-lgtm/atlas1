@@ -5,6 +5,7 @@ import {
   COLUNAS_ORDENAVEIS,
   CAMPOS_ORDENACAO,
   horasDoHorimetro,
+  formatarHorimetro,
 } from "@/components/atlas/ordenarCiclos";
 
 const c = (id, extra) => ({ id, categoria: "str", estado: "pronta", ...extra });
@@ -182,6 +183,14 @@ describe("ordenar por horímetro", () => {
     expect(horasDoHorimetro("1234,5")).toBe(1234.5);
     expect(horasDoHorimetro("")).toBeNull();
     expect(horasDoHorimetro(null)).toBeNull();
+  });
+
+  it("mostra as horas com separador de milhares, como se lê no cartão", () => {
+    expect(formatarHorimetro("12.345")).toBe("12 345");
+    expect(formatarHorimetro("1234,5")).toBe("1 234,5");
+    expect(formatarHorimetro("999")).toBe("999");
+    expect(formatarHorimetro("")).toBeNull();
+    expect(formatarHorimetro(null)).toBeNull();
   });
 
   it("da máquina mais trabalhada para a menos trabalhada", () => {

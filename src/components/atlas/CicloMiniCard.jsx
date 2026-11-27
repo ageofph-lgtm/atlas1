@@ -1,7 +1,8 @@
 import { temCone } from "@/components/atlas/cicloUtils";
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, Check, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import { formatarHorimetro } from "./ordenarCiclos";
 import { ESTADO_CONFIG, CATEGORIA_CONFIG } from "./constants";
 import { estadoEfetivo, isCategoriaSemEstado, mostrarBadgeUts } from "./cicloUtils";
 import ConeIcon from "./ConeIcon";
@@ -21,6 +22,7 @@ export default function CicloMiniCard({ ciclo, maquina, canNotas, onAtualizado, 
   const estadoCfg = ESTADO_CONFIG[estado] || ESTADO_CONFIG.entrada;
   const catCfg = CATEGORIA_CONFIG[ciclo.categoria] || CATEGORIA_CONFIG.indefinida;
   const hasCone = temCone(ciclo);
+  const horimetro = formatarHorimetro(maquina?.horimetro);
 
   return (
     <div
@@ -60,6 +62,13 @@ export default function CicloMiniCard({ ciclo, maquina, canNotas, onAtualizado, 
           </div>
           <p className="text-xs text-slate-500 truncate">
             {maquina?.modelo || "—"}
+            <span
+              className={`ml-1.5 inline-flex items-center gap-0.5 align-middle ${horimetro ? "num text-slate-400" : "text-slate-600"}`}
+              title="Horímetro"
+            >
+              <Clock className="w-2.5 h-2.5" />
+              {horimetro ? `${horimetro} h` : "— h"}
+            </span>
             {ciclo.watcher_os_id && <span className="text-purple-400/70"> · Watcher {ciclo.watcher_os_id.slice(-6)}</span>}
           </p>
         </div>

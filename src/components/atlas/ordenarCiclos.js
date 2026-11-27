@@ -58,6 +58,18 @@ export const horasDoHorimetro = (valor) => {
   return Number.isFinite(horas) ? horas : null;
 };
 
+/**
+ * As horas prontas a ler no cartão: «12345» → «12 345», «1234,5» → «1 234,5».
+ * Sem leitura devolve null — quem mostra decide o que pôr no lugar.
+ */
+export const formatarHorimetro = (valor) => {
+  const horas = horasDoHorimetro(valor);
+  if (horas === null) return null;
+  const [inteira, decimal] = String(horas).split(".");
+  const agrupado = inteira.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return decimal ? `${agrupado},${decimal}` : agrupado;
+};
+
 /** As que aparecem como cabeçalho na tabela do modo Detalhe. */
 export const COLUNAS_ORDENAVEIS = CAMPOS_ORDENACAO.filter((c) => c.coluna);
 
