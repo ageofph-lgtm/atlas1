@@ -503,6 +503,7 @@ export default function Inventario({ currentUser, userPermissions }) {
         filters={filters}
         onFilterChange={handleFilterChange}
         modelosDisponiveis={maquinas.map((m) => m.modelo)}
+        maquinas={maquinas}
       />
 
       <ResumoPesquisaMultipla searchQuery={searchQuery} ciclos={ciclosParaResumo} onSearchChange={setSearchQuery} />

@@ -328,6 +328,7 @@ export default function Saida({ currentUser }) {
           showEstado={false}
           placeholder="Procurar máquina por série, modelo, specs, cone, cliente..."
           modelosDisponiveis={maquinas.map((m) => m.modelo)}
+          maquinas={maquinas}
         />
         <ResumoPesquisaMultipla searchQuery={searchQuery} ciclos={ciclosParaResumo} onSearchChange={setSearchQuery} />
         <div className="flex items-center gap-2">

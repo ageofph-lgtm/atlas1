@@ -132,6 +132,12 @@ export const FILTER_OPTIONS = {
   tipo_pneu: [
     { value: 'all', label: 'Todos' },
     ...SPEC_OPTIONS.tipo_pneu.map(o => ({ value: o.value, label: o.label }))
+  ],
+  bateria: [
+    { value: 'all', label: 'Todas' },
+    { value: 'chumbo', label: 'Chumbo' },
+    { value: 'litio', label: 'Lítio' },
+    { value: 'sem', label: 'Sem bateria' }
   ]
 };
 

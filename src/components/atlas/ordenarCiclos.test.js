@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { ordenarCiclos, proximaOrdenacao, COLUNAS_ORDENAVEIS, CAMPOS_ORDENACAO } from "@/components/atlas/ordenarCiclos";
+import {
+  ordenarCiclos,
+  proximaOrdenacao,
+  COLUNAS_ORDENAVEIS,
+  CAMPOS_ORDENACAO,
+  horasDoHorimetro,
+} from "@/components/atlas/ordenarCiclos";
 
 const c = (id, extra) => ({ id, categoria: "str", estado: "pronta", ...extra });
 const ordem = (lista) => lista.map((x) => x.id);
@@ -157,6 +163,47 @@ describe("campos que só existem no organizador", () => {
       c("c", {}),
     ];
     expect(ordem(ordenarCiclos(lista, { coluna: "pronta", direcao: "asc" }))).toEqual(["b", "a", "c"]);
+  });
+});
+
+describe("ordenar por horímetro", () => {
+  const maquinas = {
+    a: { horimetro: "1 200 h" },
+    b: { horimetro: "12.345" },
+    c: { horimetro: "" },
+    d: { horimetro: "999" },
+  };
+  const lista = [c("a"), c("b"), c("c"), c("d")];
+  const getMaquina = (x) => maquinas[x.id];
+
+  it("lê as horas escritas de várias maneiras", () => {
+    expect(horasDoHorimetro("1 200 h")).toBe(1200);
+    expect(horasDoHorimetro("12.345")).toBe(12345);
+    expect(horasDoHorimetro("1234,5")).toBe(1234.5);
+    expect(horasDoHorimetro("")).toBeNull();
+    expect(horasDoHorimetro(null)).toBeNull();
+  });
+
+  it("da máquina mais trabalhada para a menos trabalhada", () => {
+    expect(ordem(ordenarCiclos(lista, { coluna: "horimetro_desc", direcao: "desc" }, getMaquina))).toEqual([
+      "b", "a", "d", "c",
+    ]);
+  });
+
+  it("da menos trabalhada para a mais trabalhada", () => {
+    expect(ordem(ordenarCiclos(lista, { coluna: "horimetro_asc", direcao: "asc" }, getMaquina))).toEqual([
+      "d", "a", "b", "c",
+    ]);
+  });
+
+  it("a máquina sem horímetro fica no fim, nas duas direções", () => {
+    expect(ordem(ordenarCiclos(lista, { coluna: "horimetro_desc", direcao: "desc" }, getMaquina)).at(-1)).toBe("c");
+    expect(ordem(ordenarCiclos(lista, { coluna: "horimetro_asc", direcao: "asc" }, getMaquina)).at(-1)).toBe("c");
+  });
+
+  it("o sentido vem na opção, não da seta", () => {
+    // A opção diz «maior → menor»: pedir asc não a inverte.
+    expect(ordem(ordenarCiclos(lista, { coluna: "horimetro_desc", direcao: "asc" }, getMaquina))[0]).toBe("b");
   });
 });
 

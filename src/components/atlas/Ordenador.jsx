@@ -15,7 +15,12 @@ import { CAMPOS_ORDENACAO } from "@/components/atlas/ordenarCiclos";
  */
 export default function Ordenador({ ordenacao, onOrdenacao }) {
   const campo = CAMPOS_ORDENACAO.find((c) => c.chave === ordenacao?.coluna);
-  const desc = ordenacao?.direcao === "desc";
+  // Nas opções que trazem o sentido no nome, o sentido é o da opção.
+  const desc = (campo?.direcao || ordenacao?.direcao) === "desc";
+  // A opção irmã: «maior → menor» ↔ «menor → maior».
+  const irmao = campo?.par
+    ? CAMPOS_ORDENACAO.find((c) => c.par === campo.par && c.chave !== campo.chave)
+    : null;
 
   const escolher = (chave) => {
     if (!chave) return onOrdenacao(null);
@@ -42,14 +47,20 @@ export default function Ordenador({ ordenacao, onOrdenacao }) {
       </select>
       <button
         type="button"
-        onClick={() => campo && onOrdenacao({ coluna: campo.chave, direcao: desc ? "asc" : "desc" })}
+        onClick={() => {
+          if (!campo) return;
+          // Sentido fixo no nome: a seta troca para a opção irmã em vez de
+          // inverter um sentido que a opção não deixa inverter.
+          if (irmao) return onOrdenacao({ coluna: irmao.chave, direcao: irmao.direcao });
+          onOrdenacao({ coluna: campo.chave, direcao: desc ? "asc" : "desc" });
+        }}
         disabled={!campo}
         title={
           !campo
             ? "Escolha primeiro por onde ordenar"
-            : desc
-              ? rotuloDirecao(campo, "desc")
-              : rotuloDirecao(campo, "asc")
+            : irmao
+              ? irmao.label
+              : rotuloDirecao(campo, desc ? "desc" : "asc")
         }
         aria-label="Inverter a ordem"
         className={`p-1.5 rounded-lg border transition-colors ${

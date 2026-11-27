@@ -8,6 +8,7 @@ import {
   normalizarEstadosIndefinidos,
   hasFiltrosAtivos,
   passesCicloFilters,
+  tipoDeBateria,
   FILTROS_VAZIOS,
   isHistorico,
   tabFilterCiclo,
@@ -214,6 +215,36 @@ describe("filtros", () => {
 
   it("compara o cone como texto mesmo que venha número da base de dados", () => {
     expect(passesCicloFilters({ ...ciclo, cone_numero: 7 }, maquina, { ...FILTROS_VAZIOS, coneNumero: "7" })).toBe(true);
+  });
+
+  it("a bateria é lida pela tecnologia, tolerante a como foi escrita", () => {
+    expect(tipoDeBateria({ bateria: "chumbo" })).toBe("chumbo");
+    expect(tipoDeBateria({ bateria: "Chumbo-Ácido" })).toBe("chumbo");
+    expect(tipoDeBateria({ bateria: "Pb" })).toBe("chumbo");
+    expect(tipoDeBateria({ bateria: "lead" })).toBe("chumbo");
+    expect(tipoDeBateria({ bateria: "litio" })).toBe("litio");
+    expect(tipoDeBateria({ bateria: "Lítio" })).toBe("litio");
+    expect(tipoDeBateria({ bateria: "Li-ion" })).toBe("litio");
+    expect(tipoDeBateria({ bateria: "LiFePO4" })).toBe("litio");
+    expect(tipoDeBateria({ bateria: "lithium" })).toBe("litio");
+  });
+
+  it("sem bateria é o vazio e o que não é nem chumbo nem lítio", () => {
+    expect(tipoDeBateria({ bateria: "" })).toBe("sem");
+    expect(tipoDeBateria({ bateria: null })).toBe("sem");
+    expect(tipoDeBateria({})).toBe("sem");
+    expect(tipoDeBateria(null)).toBe("sem");
+    expect(tipoDeBateria({ bateria: "desconhecida" })).toBe("sem");
+  });
+
+  it("o filtro de baterias combina com os outros filtros", () => {
+    const litio = { ...maquina, bateria: "litio" };
+    expect(passesCicloFilters(ciclo, litio, { ...FILTROS_VAZIOS, bateria: "litio" })).toBe(true);
+    expect(passesCicloFilters(ciclo, litio, { ...FILTROS_VAZIOS, bateria: "chumbo" })).toBe(false);
+    expect(passesCicloFilters(ciclo, maquina, { ...FILTROS_VAZIOS, bateria: "sem" })).toBe(true);
+    // Com outro filtro a restringir, a máquina que não passa nele continua fora.
+    expect(passesCicloFilters(ciclo, litio, { ...FILTROS_VAZIOS, bateria: "litio", mastro: "niho" })).toBe(false);
+    expect(hasFiltrosAtivos({ ...FILTROS_VAZIOS, bateria: "litio" })).toBe(true);
   });
 
   it("reconhece cada tipo de filtro como ativo", () => {

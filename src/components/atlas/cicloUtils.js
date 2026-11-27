@@ -91,6 +91,31 @@ export const normalizarEstadosIndefinidos = async (ciclos) => {
   return ciclos.map((c) => (corrigidos.has(c.id) ? { ...c, estado: "indefinido" } : c));
 };
 
+/** Texto sem acentos e em minúsculas — para ler baterias escritas à mão. */
+const semAcentos = (valor) =>
+  String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
+/**
+ * Tecnologia da bateria da máquina: 'chumbo', 'litio' ou 'sem'.
+ *
+ * O campo `bateria` da máquina é uma lista fechada (chumbo/litio), mas há
+ * registos antigos e importados com tudo lá dentro: «Chumbo-Ácido», «Pb»,
+ * «lead», «Li-ion», «LiFePO4». Ler só os dois valores oficiais punha metade da
+ * frota em "sem bateria" — que é exatamente o que o filtro não deve dizer.
+ * Sem bateria é o que não é nem uma coisa nem outra.
+ */
+export const tipoDeBateria = (maquina) => {
+  const texto = semAcentos(maquina?.bateria);
+  if (!texto) return "sem";
+  if (/liti|litio|lithium|lifepo4|li-?ion|li-?po|\bli\b/.test(texto)) return "litio";
+  if (/chumbo|acido|\bpb\b|lead/.test(texto)) return "chumbo";
+  return "sem";
+};
+
 /** Estado inicial dos filtros partilhado pelas páginas com FilterBar. */
 export const FILTROS_VAZIOS = {
   categoria: "all",
@@ -98,6 +123,7 @@ export const FILTROS_VAZIOS = {
   mastro: "all",
   vias_mastro: "all",
   tipo_pneu: "all",
+  bateria: "all",
   coneCor: "all",
   coneNumero: "",
   modelos: [],
@@ -105,7 +131,7 @@ export const FILTROS_VAZIOS = {
   capacidades: [],
 };
 
-const FILTROS_SELECT = ["categoria", "estado", "mastro", "vias_mastro", "tipo_pneu", "coneCor"];
+const FILTROS_SELECT = ["categoria", "estado", "mastro", "vias_mastro", "tipo_pneu", "bateria", "coneCor"];
 
 /** True quando o utilizador restringiu alguma coisa (usado para "Limpar filtros"). */
 export const hasFiltrosAtivos = (filters = {}) =>
@@ -125,6 +151,8 @@ export const passesCicloFilters = (ciclo, maquina, filters = {}) => {
   if (ativo("mastro") && maquina?.mastro !== filters.mastro) return false;
   if (ativo("vias_mastro") && maquina?.vias_mastro !== filters.vias_mastro) return false;
   if (ativo("tipo_pneu") && maquina?.tipo_pneu !== filters.tipo_pneu) return false;
+  // Bateria pela tecnologia (tolerante a «Pb», «Li-ion», …), ver tipoDeBateria.
+  if (ativo("bateria") && tipoDeBateria(maquina) !== filters.bateria) return false;
   // Cone — match exacto em (cor + nº), para os dígitos não apanharem séries.
   if (ativo("coneCor") && ciclo?.cone_cor !== filters.coneCor) return false;
   const coneNum = (filters.coneNumero || "").trim();

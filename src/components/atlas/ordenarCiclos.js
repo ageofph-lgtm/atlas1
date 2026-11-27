@@ -33,7 +33,30 @@ export const CAMPOS_ORDENACAO = [
   { chave: "alteracao", label: "Última alteração", tipo: "data", valor: (c) => c.updated_date || c.created_date },
   { chave: "ano", label: "Ano da máquina", tipo: "numero", valor: (c, m) => m?.ano },
   { chave: "pronta", label: "Data pronta", tipo: "data", valor: (c) => c.data_pronta },
+  // O horímetro vem escrito à mão na máquina («12 345 h»), por isso a ordenação
+  // passa pelo número. São duas opções em vez de uma: quem procura a máquina
+  // mais trabalhada e quem procura a menos trabalhada querem o resultado sem
+  // ter de carregar na seta. `par` liga as duas — a seta troca de uma para a outra.
+  { chave: "horimetro_desc", label: "Horímetro (maior → menor)", tipo: "numero", par: "horimetro", direcao: "desc", valor: (c, m) => horasDoHorimetro(m?.horimetro) },
+  { chave: "horimetro_asc", label: "Horímetro (menor → maior)", tipo: "numero", par: "horimetro", direcao: "asc", valor: (c, m) => horasDoHorimetro(m?.horimetro) },
 ];
+
+/**
+ * Horas do horímetro em número, ou null quando não há leitura.
+ *
+ * O campo é texto livre: «1234», «1234 h», «12.345» (milhares), «1234,5».
+ * Sem esta conversão o 999 vinha depois do 10 000.
+ */
+export const horasDoHorimetro = (valor) => {
+  if (valor === null || valor === undefined) return null;
+  const bruto = String(valor).replace(/[^\d.,]/g, "");
+  if (!/\d/.test(bruto)) return null;
+  const numero = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(bruto)
+    ? bruto.replace(/\./g, "").replace(",", ".") // 12.345 → 12345
+    : bruto.replace(/,/g, "."); // 1234,5 → 1234.5
+  const horas = Number(numero);
+  return Number.isFinite(horas) ? horas : null;
+};
 
 /** As que aparecem como cabeçalho na tabela do modo Detalhe. */
 export const COLUNAS_ORDENAVEIS = CAMPOS_ORDENACAO.filter((c) => c.coluna);
@@ -55,7 +78,8 @@ export function ordenarCiclos(ciclos, ordenacao, getMaquina = () => null) {
   const col = CAMPOS_ORDENACAO.find((c) => c.chave === ordenacao?.coluna);
   if (!col) return ciclos;
 
-  const sinal = ordenacao.direcao === "desc" ? -1 : 1;
+  // Alguns campos já trazem o sentido no nome («Horímetro (maior → menor)»).
+  const sinal = (col.direcao || ordenacao.direcao) === "desc" ? -1 : 1;
   return [...ciclos].sort((x, y) => {
     const a = col.valor(x, getMaquina(x));
     const b = col.valor(y, getMaquina(y));

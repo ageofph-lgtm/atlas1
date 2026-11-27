@@ -44,6 +44,9 @@ export default function HistoricoCiclos({ ciclos, getMaquina }) {
     [ciclos, filters]
   );
 
+  // Máquinas do histórico, para o filtro de baterias poder contar as opções.
+  const maquinasDoHistorico = useMemo(() => ciclos.map((c) => getMaquina(c)).filter(Boolean), [ciclos]);
+
   // Mais recentes primeiro: num histórico interessa o que aconteceu há pouco.
   const resultados = useMemo(
     () =>
@@ -78,6 +81,7 @@ export default function HistoricoCiclos({ ciclos, getMaquina }) {
         onFilterChange={handleFilterChange}
         placeholder="Procurar no histórico: série, modelo, specs, cone, cliente..."
         modelosDisponiveis={ciclos.map((c) => getMaquina(c)?.modelo).filter(Boolean)}
+        maquinas={maquinasDoHistorico}
       />
 
       <ResumoPesquisaMultipla searchQuery={searchQuery} ciclos={ciclosParaResumo} onSearchChange={setSearchQuery} />

@@ -287,6 +287,7 @@ export default function Autorizacao({ currentUser, userPermissions }) {
         onFilterChange={handleFilterChange}
         showCategoria={false}
         modelosDisponiveis={maquinas.map((m) => m.modelo)}
+        maquinas={maquinas}
       />
 
       <ResumoPesquisaMultipla searchQuery={searchQuery} ciclos={ciclosParaResumo} onSearchChange={setSearchQuery} />

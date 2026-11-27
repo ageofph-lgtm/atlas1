@@ -3,7 +3,7 @@ import { Search, Filter, Camera, Loader2, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { FILTER_OPTIONS, CONE_COLORS, MODELO_FAMILIAS, MODELO_FAMILIA_OUTRAS } from "@/components/atlas/constants";
-import { familiaDoModelo, hasFiltrosAtivos } from "@/components/atlas/cicloUtils";
+import { familiaDoModelo, hasFiltrosAtivos, tipoDeBateria } from "@/components/atlas/cicloUtils";
 import { capacidadeDoModelo } from "@/lib/modeloSearch";
 import { listaDeSeries, normalizarSerie } from "@/lib/pesquisaMultipla";
 
@@ -22,16 +22,17 @@ const SCHEMA_DA_FOTO = {
 
 const TODAS_AS_FAMILIAS = [...MODELO_FAMILIAS, MODELO_FAMILIA_OUTRAS];
 
-const ADVANCED_FILTERS = ["estado", "mastro", "vias_mastro", "tipo_pneu"];
+const ADVANCED_FILTERS = ["estado", "mastro", "vias_mastro", "tipo_pneu", "bateria"];
 
 const FILTER_LABELS = {
   estado: "Estado",
   mastro: "Mastro",
   vias_mastro: "Vias",
   tipo_pneu: "Pneu",
+  bateria: "Baterias",
 };
 
-export default function FilterBar({ searchQuery, onSearchChange, filters, onFilterChange, showCategoria = true, showEstado = true, placeholder, modelosDisponiveis = [] }) {
+export default function FilterBar({ searchQuery, onSearchChange, filters, onFilterChange, showCategoria = true, showEstado = true, placeholder, modelosDisponiveis = [], maquinas = [] }) {
   const { toast } = useToast();
   const [showFilters, setShowFilters] = useState(false);
   const fotoRef = useRef(null);
@@ -130,6 +131,21 @@ export default function FilterBar({ searchQuery, onSearchChange, filters, onFilt
     });
     return [...contagem.entries()].sort((a, b) => Number(a[0]) - Number(b[0]));
   }, [familiaAtiva, modelosDisponiveis]);
+
+  // Quantas máquinas há em cada tipo de bateria — o número vai na opção, como
+  // acontece nas capacidades dos modelos.
+  const contagemBaterias = useMemo(() => {
+    const contagem = { chumbo: 0, litio: 0, sem: 0 };
+    maquinas.forEach((m) => {
+      contagem[tipoDeBateria(m)] += 1;
+    });
+    return contagem;
+  }, [maquinas]);
+
+  const rotuloOpcao = (key, opcao) =>
+    key === "bateria" && opcao.value !== "all" && maquinas.length
+      ? `${opcao.label} (${contagemBaterias[opcao.value]})`
+      : opcao.label;
 
   const activeAdvancedCount = advancedFilters.filter(
     (key) => filters[key] && filters[key] !== "all"
@@ -331,7 +347,7 @@ export default function FilterBar({ searchQuery, onSearchChange, filters, onFilt
                 className="bg-slate-900 border border-slate-700 rounded-lg text-slate-100 text-xs px-2 py-1 focus:border-amber-500 focus:outline-none cursor-pointer"
               >
                 {FILTER_OPTIONS[key].map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>{rotuloOpcao(key, o)}</option>
                 ))}
               </select>
             </div>
