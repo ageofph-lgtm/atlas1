@@ -1,7 +1,8 @@
 import { temCone } from "@/components/atlas/cicloUtils";
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, Pencil, CalendarClock, Trash2, ChevronDown, ChevronUp, Zap, StickyNote, Check, MessageSquarePlus } from "lucide-react";
+import { AlertTriangle, Pencil, CalendarClock, Trash2, ChevronDown, ChevronUp, Zap, StickyNote, Check, MessageSquarePlus, Clock } from "lucide-react";
+import { formatarHorimetro } from "./ordenarCiclos";
 import { format } from "date-fns";
 import { ESTADO_CONFIG, CATEGORIA_CONFIG, CONE_COLORS, SPEC_LABELS } from "./constants";
 import { estadoEfetivo, isCategoriaSemEstado, mostrarBadgeUts, reservaAtiva, prazoDaReserva, mostrarBotaoReservar } from "./cicloUtils";
@@ -32,6 +33,7 @@ export default function CicloCard({ ciclo, maquina, canEditMaquina, canReservar,
   const coneColor = CONE_COLORS.find((c) => c.value === ciclo.cone_cor);
   const hasCone = temCone(ciclo);
   const prazo = reservaAtiva(ciclo) ? prazoDaReserva(ciclo) : null;
+  const horimetro = formatarHorimetro(maquina?.horimetro);
 
   const specs = [];
   if (maquina?.mastro) specs.push(SPEC_LABELS.mastro?.[maquina.mastro] || maquina.mastro);
@@ -110,6 +112,13 @@ export default function CicloCard({ ciclo, maquina, canEditMaquina, canReservar,
 
       <p className="text-sm text-slate-400 mb-2">
         {maquina?.modelo || "—"} {maquina?.ano && `· ${maquina.ano}`}
+        <span
+          className={`ml-1.5 inline-flex items-center gap-0.5 align-middle ${horimetro ? "num text-slate-300" : "text-slate-600"}`}
+          title="Horímetro"
+        >
+          <Clock className="w-3 h-3" />
+          {horimetro ? `${horimetro} h` : "— h"}
+        </span>
       </p>
 
       {/* CONE — protagonist block */}
