@@ -33,6 +33,7 @@ export const ACESSOS = [
   { email: "carlos.goncalves@still.pt", nome: "Carlos Gonçalves", perfis: ["comercial"] },
   { email: "nuno.lopes@still.pt", nome: "Nuno Lopes", perfis: ["comercial"] },
   { email: "joao.neves@still.pt", nome: "João Neves", perfis: ["comercial"] },
+  { email: "pedro.neves@still.pt", nome: "Pedro Neves", perfis: ["comercial"] },
   { email: "pedro.borges@still.pt", nome: "Pedro Borges", perfis: ["comercial"] },
   { email: "angelo.correia@kiongroup.com", nome: "Angelo Correia", perfis: ["gestor_frota"] },
   { email: "catarina.goncalves@still.pt", nome: "Catarina Gonçalves", perfis: ["gestor_frota"] },

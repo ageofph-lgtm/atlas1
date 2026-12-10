@@ -10,6 +10,7 @@ describe("quem está na lista", () => {
       "carlos.goncalves@still.pt": "comercial",
       "nuno.lopes@still.pt": "comercial",
       "joao.neves@still.pt": "comercial",
+      "pedro.neves@still.pt": "comercial",
       "pedro.borges@still.pt": "comercial",
       "angelo.correia@kiongroup.com": "gestor_frota",
       "catarina.goncalves@still.pt": "gestor_frota",
