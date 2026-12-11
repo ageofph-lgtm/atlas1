@@ -16,6 +16,7 @@ describe("quem está na lista", () => {
       "catarina.goncalves@still.pt": "gestor_frota",
       "sarah.luca.ext@still.pt": "gestor_frota",
       "luis.sousa@still.pt": "logistica",
+      "igor.gomes@still.pt": "visitante",
       "raphael.toledo@still.pt": "administrador",
       "ageofph@gmail.com": "administrador",
     };

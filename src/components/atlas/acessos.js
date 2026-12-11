@@ -39,6 +39,7 @@ export const ACESSOS = [
   { email: "catarina.goncalves@still.pt", nome: "Catarina Gonçalves", perfis: ["gestor_frota"] },
   { email: "sarah.luca.ext@still.pt", nome: "Sarah Luca", perfis: ["gestor_frota"] },
   { email: "luis.sousa@still.pt", nome: "Luís Sousa", perfis: ["logistica"] },
+  { email: "igor.gomes@still.pt", nome: "Igor Gomes", perfis: ["visitante"] },
   // Entra em administrador por defeito e pode passar a qualquer outro perfil,
   // para poder ver o programa pelos olhos de quem o usa.
   { email: "raphael.toledo@still.pt", nome: "Raphael Toledo", perfis: PERFIS },
